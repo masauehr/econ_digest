@@ -69,6 +69,7 @@ launchd（macOS）で自動起動。手動実行は下記参照。
 
 ### 週次まとめ（Claude Haiku）
 
+- [11/27〜12/4](./articles/haiku_weekly/2026-1204.md)
 - [11/20〜11/27](./articles/haiku_weekly/2026-1127.md)
 - [11/13〜11/20](./articles/haiku_weekly/2026-1120.md)
 - [11/6〜11/13](./articles/haiku_weekly/2026-1113.md)
