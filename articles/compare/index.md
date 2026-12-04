@@ -8,6 +8,7 @@ title: モデル比較一覧
 Ollama（qwen3.6:35b-mlx）と Claude Haiku が同じ週の経済ニュースをどう記事にしたかを並べた比較ページの一覧です。
 
 <ul class="article-list">
+  <li><a href="{{ site.baseurl }}/articles/compare/2026-1204">11/27〜12/4</a><span class="date">2026-12-04</span></li>
   <li><a href="{{ site.baseurl }}/articles/compare/2026-1127">11/20〜11/27</a><span class="date">2026-11-27</span></li>
   <li><a href="{{ site.baseurl }}/articles/compare/2026-1120">11/13〜11/20</a><span class="date">2026-11-20</span></li>
   <li><a href="{{ site.baseurl }}/articles/compare/2026-1113">11/6〜11/13</a><span class="date">2026-11-13</span></li>
