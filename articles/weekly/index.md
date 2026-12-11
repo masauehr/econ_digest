@@ -8,6 +8,7 @@ title: 週次まとめ一覧（Ollama）
 経済・マーケット最新情報の週次ダイジェスト記事の一覧です。毎週金曜日 09:00 に自動更新されます。
 
 <ul class="article-list">
+  <li><a href="{{ site.baseurl }}/articles/weekly/2026-1211">12/4〜12/11</a><span class="date">2026-12-11</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1204">11/27〜12/4</a><span class="date">2026-12-04</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1204">11/27〜12/4</a><span class="date">2026-12-04</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1127">11/20〜11/27</a><span class="date">2026-11-27</span></li>
