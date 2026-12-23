@@ -127,7 +127,7 @@ git commit -m "YYYY-MMDD 週次まとめを追加
 - トピック数: X件
 - 主な内容: 〜
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 git push origin main
 ```
