@@ -111,7 +111,7 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
     cov_muse = (
         "\n**muse 記事が独自にカバーしたトピック**（他の記事には未掲載）:\n- （箇条書きで列挙）\n"
     ) if has_muse else ""
-    col_head = "| 観点 | Ollama (qwen3.6:35b-mlx) |" + (" muse (muse-glimmer-1.5) |" if has_muse else "") + " Haiku (claude-haiku-4-5) |"
+    col_head = "| 観点 | Ollama (qwen3.6:35b-mlx) |" + (" muse (muse-glimmer-1.5) |" if has_muse else "") + " Haiku (claude-haiku-5-5) |"
     col_sep = "|------|--------------------------|" + ("--------------------------|" if has_muse else "") + "--------------------------|"
     cell = " ⭐×N 説明 |"
     rows = "\n".join(
@@ -130,7 +130,7 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
 
 ---
 
-{muse_section}## Haiku記事（claude-haiku-4-5生成）
+{muse_section}## Haiku記事（claude-haiku-5-5生成）
 
 {haiku_content}
 
@@ -160,7 +160,7 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
 
 （200〜300字程度。今週の特徴的なテーマ、各モデルの強み・弱みを端的に述べ、「両記事を合わせて読むことで〜」という締め方で締める）
 {json_note}
-{_eval_json_instruction(EVAL_AXES, "Ollama記事（qwen3.6:35b-mlx）", "Haiku記事（claude-haiku-4-5）")}"""
+{_eval_json_instruction(EVAL_AXES, "Ollama記事（qwen3.6:35b-mlx）", "Haiku記事（claude-haiku-5-5）")}"""
 
     # agent_orchestrator 経由で Sonnet を呼ぶ（Claude Code CLI / サブスク枠。API 課金なし）
     spec = _orch_registry.for_tier("sonnet")
@@ -174,7 +174,7 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
             "econ_digest", scores, label=week_label,
             in_tok=comp.in_tok, out_tok=comp.out_tok, wall_s=round(comp.wall_s, 2),
             usd=round(comp.reported_usd or spec.cost_usd(comp.in_tok, comp.out_tok), 6),
-            baseline_model="qwen3.6:35b-mlx", candidate_model="claude-haiku-4-5",
+            baseline_model="qwen3.6:35b-mlx", candidate_model="claude-haiku-5-5",
         )
         if "parse_error" in scores:
             log(f"WARN: 採点スコア抽出失敗: {scores['parse_error']}")
@@ -208,7 +208,7 @@ def _head_and_panels(week_label: str, ollama_content: str, haiku_content: str, m
     ]
     if muse_content:
         models.append(("muse", "🔮 muse", "muse-glimmer-1.5", "金曜 11:00 生成", muse_content))
-    models.append(("haiku", "⚡ Claude Haiku", "claude-haiku-4-5", "金曜 13:00 生成", haiku_content))
+    models.append(("haiku", "⚡ Claude Haiku", "claude-haiku-5-5", "金曜 13:00 生成", haiku_content))
 
     metas = "\n    ".join(
         f'<span class="badge {css}">{badge}</span> '

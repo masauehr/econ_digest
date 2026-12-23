@@ -40,7 +40,7 @@ econ_digest/
 | 13:00（比較評価） | `sonnet` | Claude Code CLI（Pro/Max サブスクリプション） |
 
 モデルは環境変数 `ECON_OLLAMA_MODEL` で上書き可能（Ollama 版のみ）。
-Haiku は `HAIKU_MODEL`（既定 `haiku`。フルID `claude-haiku-4-5-...` でも可、CLI 側で正規化）。
+Haiku は `HAIKU_MODEL`（既定 `claude-haiku-5-5`＝2026-12-23〜。それ以前は `haiku`＝4.5。`claude-haiku-4-*` のフルIDは `haiku` に正規化、5.x はそのまま渡す）。
 
 ### 【2026-08-28】Haiku を Claude Code CLI 方式へ変更（API 依存の撤廃）
 
@@ -169,3 +169,8 @@ tail -f ~/projects/econ_digest/econ_digest_haiku.log  # Haiku
 - **muse の実行**: `run_econ_muse.sh` → `local_agent.py --variant muse`、金曜 11:00（qwen3.6 の09:00とHaikuの13:00の間）。保存先 `articles/weekly_muse/YYYY-MMDD.md`。README・index.md は更新せず、月次も生成しない（ai_news の比較用サブモデルと同じ方式を `local_agent.py` に持ち込んだ）。**Ollama v0.40.25 以上が必須**。
 - **launchd**: `com.user.econ_digest_muse`。plist は公開リポジトリに載せず非公開の `local_configs/econ_digest/scripts/` に置き、`scripts/` へシンボリックリンク（`.gitignore` 済み）。
 - **比較ページ**: `generate_compare.py` が muse の記事があれば Ollama / muse / Haiku の3枚を同じ2列グリッドに並べ、Sonnet 評価も3本で行う（無ければ従来どおり2枚）。台帳（agent_orchestrator）への採点記録は従来どおり qwen3.6 対 Haiku のみ。
+
+## Haiku を claude-haiku-5-5 に変更（2026-12-23）
+- 実行スクリプトの `HAIKU_MODEL` 既定値・`haiku_agent.py` の `DEFAULT_MODEL` を `haiku`（Claude Code CLI のエイリアス＝Haiku 4.5 に解決）から `claude-haiku-5-5` に変更。比較ページ・採点プロンプト・記事先頭行の表記も 5.5 に更新。
+- 確認: `claude -p --model claude-haiku-5-5` が実際に `claude-haiku-5-5` で応答（サブスクのCLI経由で利用可）。ただし Claude Code 2.1.282 は未認識モデルの警告（stderr）を出し、コンテキスト200k想定になる。Claude Code の更新（最新 2.1.357）で解消する見込み（未実施）。
+- 注意: 比較ページの過去分・過去の採点（4.5）と文体・評価が変わる可能性。戻すときは `HAIKU_MODEL=haiku` を環境変数で指定。

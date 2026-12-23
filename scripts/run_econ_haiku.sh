@@ -10,7 +10,7 @@ set -euo pipefail
 PROJECT_DIR="/Users/masahiro/projects/econ_digest"
 LOG_FILE="${PROJECT_DIR}/econ_digest_haiku.log"
 PYTHON_BIN="/opt/anaconda3/bin/python3"
-HAIKU_MODEL="${HAIKU_MODEL:-haiku}"   # Claude Code CLI モデルエイリアス（フルIDでも可）
+HAIKU_MODEL="${HAIKU_MODEL:-claude-haiku-5-5}"  # 2026-12-23: エイリアス haiku は 4.5 に解決されるため最新(5.5)を明示   # Claude Code CLI モデルエイリアス（フルIDでも可）
 TODAY=$(TZ=Asia/Tokyo date +%Y-%m-%d)
 DAY_OF_MONTH=$(TZ=Asia/Tokyo date +%d)
 YEAR=$(TZ=Asia/Tokyo date +%Y)

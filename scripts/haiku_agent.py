@@ -34,7 +34,7 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 JST = timezone(timedelta(hours=9))
-DEFAULT_MODEL = "haiku"
+DEFAULT_MODEL = "claude-haiku-5-5"  # 2026-12-23: 最新Haikuを明示（エイリアス haiku は 4.5）
 CLAUDE_BIN = str(Path.home() / ".local" / "bin" / "claude")
 
 JEKYLL_FRONT_MATTER = "---\nlayout: default\n---\n"
@@ -308,7 +308,7 @@ except Exception:
 
 def _cli_model(m: str) -> str:
     """フルモデルID（claude-haiku-4-5-...）を CLI エイリアスへ正規化する。"""
-    if m.startswith("claude-haiku"):
+    if m.startswith("claude-haiku-4"):  # 2026-12-23: 5.x 以降は正規化せずそのまま CLI へ渡す
         return "haiku"
     if m.startswith("claude-sonnet"):
         return "sonnet"
