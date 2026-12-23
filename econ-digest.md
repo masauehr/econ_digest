@@ -172,5 +172,9 @@ tail -f ~/projects/econ_digest/econ_digest_haiku.log  # Haiku
 
 ## Haiku を claude-haiku-5-5 に変更（2026-12-23）
 - 実行スクリプトの `HAIKU_MODEL` 既定値・`haiku_agent.py` の `DEFAULT_MODEL` を `haiku`（Claude Code CLI のエイリアス＝Haiku 4.5 に解決）から `claude-haiku-5-5` に変更。比較ページ・採点プロンプト・記事先頭行の表記も 5.5 に更新。
-- 確認: `claude -p --model claude-haiku-5-5` が実際に `claude-haiku-5-5` で応答（サブスクのCLI経由で利用可）。ただし Claude Code 2.1.282 は未認識モデルの警告（stderr）を出し、コンテキスト200k想定になる。Claude Code の更新（最新 2.1.357）で解消する見込み（未実施）。
-- 注意: 比較ページの過去分・過去の採点（4.5）と文体・評価が変わる可能性。戻すときは `HAIKU_MODEL=haiku` を環境変数で指定。
+- 確認: `claude -p --model claude-haiku-5-5` が実際に `claude-haiku-5-5` で応答（サブスクのCLI経由で利用可）。Claude Code 2.1.282 では未認識モデルの警告が出ていたが、2.1.357 への更新で解消（下記）。
+- 注意: 比較ページの過去分・過去の採点（4.5）と文体・評価が変わる可能性。戻すときは `HAIKU_MODEL=claude-haiku-4-5` を環境変数で指定（Claude Code 2.1.357 以降はエイリアス `haiku` も 5.5 に解決されるため、4.5 に戻すには明示が必要）。
+
+### Claude Code を 2.1.357 に更新（2026-12-23）
+- `claude update` で 2.1.282 → 2.1.357。`claude-haiku-5-5` の「未認識モデル」警告（stderr）と200k想定が解消。
+- CLI エイリアス `haiku` が **Haiku 5.5 に解決される**ようになった（旧版は 4.5）。`agent_orchestrator` の CLI 経由 Haiku（`name = "haiku"`）も同様に 5.5 になる。API版の非常用（`claude-haiku-4-5-20251001`）は固定のまま。
