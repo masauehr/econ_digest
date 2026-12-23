@@ -8,8 +8,9 @@ GitHubで公開するプロジェクト。
 | エンジン | 実行時刻 | スクリプト |
 |---|---|---|
 | Ollama（qwen3.6:35b-mlx） | 毎週金曜 09:00 | `run_econ_ollama.sh` → `local_agent.py` |
+| Ollama（muse-glimmer-1.5／比較用サブモデル）【2026-12-23 追加】 | 毎週金曜 11:00 | `run_econ_muse.sh` → `local_agent.py --variant muse`（`articles/weekly_muse/` に保存。README・index は更新せず月次も作らない） |
 | Claude Haiku（Claude Code CLI / Pro・Maxサブスク） | 毎週金曜 13:00 | `run_econ_haiku.sh` → `haiku_agent.py` |
-| 比較ページ生成＋Sonnet評価 | 13:00 以降（Haiku完了後） | `generate_compare.py` |
+| 比較ページ生成＋Sonnet評価 | 13:00 以降（Haiku完了後） | `generate_compare.py`（muse の記事があれば3枚比較。採点JSONの記録は従来どおり Ollama と Haiku の2本のみ） |
 
 【2026-08-28 変更】`haiku_agent.py` を Anthropic API 直叩きから Claude Code CLI
 （`claude --print --model haiku`、Pro/Max サブスクリプション経由）方式へ変更した

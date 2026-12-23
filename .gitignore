@@ -9,3 +9,6 @@ Gemfile.lock
 __pycache__/
 *.pyc
 .env
+
+# 個人パスを含む launchd 設定は非公開リポジトリ local_configs で管理（2026-12-23）
+scripts/com.user.econ_digest_muse.plist

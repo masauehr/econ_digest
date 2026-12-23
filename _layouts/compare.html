@@ -20,6 +20,8 @@
       --ollama-bg: #e3f2fd;
       --haiku-color: #c62828;
       --haiku-bg: #ffebee;
+      --muse-color: #ad1457;
+      --muse-bg: #fce4ec;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -100,10 +102,11 @@
     }
     .badge.ollama { background: var(--ollama-bg); color: var(--ollama-color); }
     .badge.haiku  { background: var(--haiku-bg);  color: var(--haiku-color); }
+    .badge.muse   { background: var(--muse-bg);   color: var(--muse-color); }
 
     .compare-wrapper {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.5rem;
       align-items: start;
     }
@@ -127,6 +130,7 @@
     }
     .ollama-panel .panel-header-bar { background: var(--ollama-bg); border-bottom-color: #90caf9; }
     .haiku-panel  .panel-header-bar { background: var(--haiku-bg);  border-bottom-color: #ef9a9a; }
+    .muse-panel   .panel-header-bar { background: var(--muse-bg);   border-bottom-color: #f48fb1; }
 
     .model-badge {
       display: inline-block;
@@ -137,6 +141,7 @@
     }
     .ollama-panel .model-badge { background: var(--ollama-color); color: white; }
     .haiku-panel  .model-badge { background: var(--haiku-color);  color: white; }
+    .muse-panel   .model-badge { background: var(--muse-color);   color: white; }
 
     .model-name {
       font-size: 0.82rem;

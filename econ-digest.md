@@ -162,3 +162,10 @@ tail -f ~/projects/econ_digest/econ_digest_haiku.log  # Haiku
 | 🔬 モデル比較 | https://masauehr.github.io/econ_digest/articles/compare/ |
 | 📅 月次まとめ一覧 | https://masauehr.github.io/econ_digest/articles/monthly/ |
 | ⚙️ 収集・生成仕様 | [SPEC.md](./SPEC.md) |
+
+## 比較用サブモデル muse-glimmer-1.5 を3枚目として追加（2026-12-23追記）
+
+- **背景**: 経済ダイジェストは「ローカル qwen3.6 vs Claude Haiku」の2モデル固定だった。星評価の平均は qwen3.6 が ★3.47、Haiku が ★3.67（17週）。qwen3.6 は唯一のローカル基準で、ニュースの記事量も muse より多いため、**交代ではなく muse-glimmer-1.5 を3枚目として追加**した。
+- **muse の実行**: `run_econ_muse.sh` → `local_agent.py --variant muse`、金曜 11:00（qwen3.6 の09:00とHaikuの13:00の間）。保存先 `articles/weekly_muse/YYYY-MMDD.md`。README・index.md は更新せず、月次も生成しない（ai_news の比較用サブモデルと同じ方式を `local_agent.py` に持ち込んだ）。**Ollama v0.40.25 以上が必須**。
+- **launchd**: `com.user.econ_digest_muse`。plist は公開リポジトリに載せず非公開の `local_configs/econ_digest/scripts/` に置き、`scripts/` へシンボリックリンク（`.gitignore` 済み）。
+- **比較ページ**: `generate_compare.py` が muse の記事があれば Ollama / muse / Haiku の3枚を同じ2列グリッドに並べ、Sonnet 評価も3本で行う（無ければ従来どおり2枚）。台帳（agent_orchestrator）への採点記録は従来どおり qwen3.6 対 Haiku のみ。

@@ -2,7 +2,7 @@
 
 毎週金曜日に経済・マーケット情報を自動収集・要約し、GitHub Pages で公開するプロジェクト。
 
-ローカルLLM（Ollama）と Claude Haiku の2モデルが同じ週の記事を生成し、Claude Sonnet が比較評価を行う。
+ローカルLLM（Ollama: qwen3.6 と、2026-12-23 追加の muse-glimmer-1.5）と Claude Haiku が同じ週の記事を生成し、Claude Sonnet が比較評価を行う（比較は2〜3モデル。muse の記事がある週は3枚を同じグリッドに並べる）。
 
 > 詳しい運用情報（構成・モデル・コマンド等）は [econ-digest.md](./econ-digest.md) を参照。
 
@@ -24,6 +24,7 @@
 | 時刻（毎週金曜） | 処理 |
 |---|---|
 | 09:00 JST | Ollama（qwen3.6:35b-mlx）が週次記事を生成・push |
+| 11:00 JST | Ollama（muse-glimmer-1.5・比較用サブモデル）が `articles/weekly_muse/` に週次記事を生成・push（README・index は更新しない。要 Ollama v0.40.25 以上）【2026-12-23 追加】 |
 | 13:00 JST | Claude Haiku が同じ週の記事を生成 → Claude Sonnet が比較評価ページを作成・push |
 | 第1金曜のみ | 09:00 に月次まとめも追加生成 |
 
@@ -136,15 +137,19 @@ launchd（macOS）で自動起動。手動実行は下記参照。
 # Ollama 版
 bash ~/projects/econ_digest/scripts/run_econ_ollama.sh
 
+# muse 版（比較用サブモデル。11:00 相当）
+bash ~/projects/econ_digest/scripts/run_econ_muse.sh
+
 # Haiku 版（完了後に比較ページも自動生成）
 bash ~/projects/econ_digest/scripts/run_econ_haiku.sh
 
-# 比較ページのみ（両記事が揃っている場合）
+# 比較ページのみ（Ollama と Haiku の記事が揃っている場合。muse があれば3枚で並ぶ）
 python3 ~/projects/econ_digest/scripts/generate_compare.py \
   --week-file 0704 --week-label "6/28〜7/4" --year 2026
 
 # ログ確認
 tail -f ~/projects/econ_digest/econ_digest.log        # Ollama
+tail -f ~/projects/econ_digest/econ_digest_muse.log   # muse
 tail -f ~/projects/econ_digest/econ_digest_haiku.log  # Haiku
 ```
 

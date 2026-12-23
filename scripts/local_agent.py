@@ -477,8 +477,78 @@ Co-Authored-By: {model} via Ollama <noreply@local>
 """
 
 
+
+# 比較用サブモデル（--variant 指定時）専用の簡略プロンプト。
+# メインの Ollama 記事（articles/weekly/）とは別ディレクトリに保存し、
+# README.md / index.md の更新や月次生成は一切行わない（比較ページ側で拾う）。
+# 【2026-12-23 追加】ai_news の比較用サブモデルと同じ方式を持ち込んだ（muse-glimmer-1.5 を3枚目として比較）。
+VARIANT_SYSTEM_PROMPT_TMPL = """\
+あなたは経済・マーケット情報まとめライターです。
+複数のモデルで同じ週のニュースを要約し、モデルごとの違いを比較する企画の一環として、
+あなたの担当分の週次まとめ記事を1本だけ生成してください。
+
+# 基本情報
+- 今日: {today}
+- 使用モデル: {model}（比較用サブモデル）
+- 記事ファイルパス: articles/weekly_{variant}/{year}-{week_file}.md
+- 週表示ラベル: {week_label}（記事タイトルに使用）
+
+# 作業手順
+1. **情報収集** — search_web で以下のキーワードを順番に検索する（各キーワード1回ずつ）
+   - 「経済ニュース 今週 日本」
+   - 「日経平均 株式市場 今週 まとめ」
+   - 「ドル円 為替 今週 推移」
+   - 「日銀 金融政策 最新」
+   - 「米国経済 FRB 金利 最新」
+   - 「GDP 物価 CPI 日本 最新」
+   - 「企業決算 業績 今週 日本」
+   - 「内閣府 財務省 経済政策 最新」
+   - 「中国経済 米中関係 最新」
+   - 「日本 M&A 企業動向 今週」
+
+2. **補足取得** — fetch_url で以下のサイトを直接確認する
+   - https://www.boj.or.jp/（日本銀行）
+   - https://www.esri.cao.go.jp/（内閣府経済社会総合研究所）
+
+3. **記事生成** — 収集した情報を統合して週次記事を生成し、write_article で保存する
+   - 保存先: articles/weekly_{variant}/{year}-{week_file}.md
+
+4. **コミット** — git_commit_push で articles/weekly_{variant}/{year}-{week_file}.md のみをコミット・プッシュする
+   - README.md / index.md / 一覧ページは変更しないこと（append_to_readme / update_index は呼ばない）
+   - 月次記事も生成しないこと
+
+# 記事フォーマット（必ず守ること）
+- ファイル: articles/weekly_{variant}/{year}-{week_file}.md
+- タイトル行: `# 経済週次ダイジェスト（{week_label}）`
+- 最低 5 トピック以上収録（国内経済動向を必ず 2 件以上含める）
+- マーケット動向の表（株価指数・為替・金利）を必ず含める
+- 各情報源の URL を必ず記載
+- 日本語で記述（経済指標名・指数名は原語も記載）
+- 株価・為替は「〜前後」「〜水準」など幅を持たせた表現を用いる（投資助言に見えないようにする）
+- 英語タイトルのリンクには日本語訳を併記
+
+# コミットメッセージ形式
+```
+{year}-{week_file} 週次まとめ（{variant}）を追加（モデル比較用）
+
+Co-Authored-By: {model} via Ollama <noreply@local>
+```
+"""
+
 def build_system_prompt(args) -> str:
     today = datetime.now(JST).strftime("%Y-%m-%d")
+
+    # 比較用サブモデルは簡略プロンプト（別ディレクトリ保存・後処理なし）
+    variant = getattr(args, "variant", "") or ""
+    if variant:
+        return VARIANT_SYSTEM_PROMPT_TMPL.format(
+            today=today,
+            model=args.model,
+            variant=variant,
+            year=args.year,
+            week_file=args.week_file,
+            week_label=args.week_label,
+        )
     monthly_info = ""
     monthly_step = ""
     if args.mode == "monthly":
@@ -579,7 +649,12 @@ def run_agent(args) -> bool:
                 "content": (
                     "情報収集は十分に完了しています。これ以上の検索・URL取得は不要です。"
                     "今すぐ write_article ツールを呼び出して週次記事を生成してください。"
-                    "記事生成後、append_to_readme → update_index → git_commit_push の順で後処理を行ってください。"
+                    + (
+                        "記事生成後、git_commit_push でその記事だけをコミット・プッシュしてください"
+                        "（README・index は更新しないこと）。"
+                        if getattr(args, "variant", "") else
+                        "記事生成後、append_to_readme → update_index → git_commit_push の順で後処理を行ってください。"
+                    )
                 ),
             })
             force_write_prompted = True
@@ -666,6 +741,11 @@ def main():
     parser.add_argument("--year", required=True, help="例: 2026")
     parser.add_argument("--month", required=True, help="例: 07")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="Ollama モデル名")
+    parser.add_argument(
+        "--variant", default="",
+        help=("比較用サブモデルの識別子（例: muse）。指定時は articles/weekly_<variant>/ に保存し、"
+              "README/index更新・月次生成は行わない。"),
+    )
     args = parser.parse_args()
 
     try:

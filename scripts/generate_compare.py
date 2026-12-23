@@ -93,12 +93,36 @@ def insert_li_at_top_of_ul(md_path: Path, new_li: str) -> bool:
     return inserted
 
 
-def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: str) -> str:
+def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: str, muse_content: str = "") -> str:
     if not _ORCH_OK:
         raise RuntimeError("agent_orchestrator を import できないため Sonnet 評価をスキップ")
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
 
-    prompt = f"""以下の2つの経済ニュース週次まとめ記事（{week_label}）を読んで、比較・評価を行ってください。
+    # 【2026-12-23 追加】muse-glimmer-1.5 の記事があれば3本で比較する（採点JSONは従来どおり Ollama と Haiku のみ）
+    has_muse = bool(muse_content)
+    n_art = 3 if has_muse else 2
+    muse_section = f"""## muse記事（muse-glimmer-1.5生成）
+
+{muse_content}
+
+---
+
+""" if has_muse else ""
+    cov_muse = (
+        "\n**muse 記事が独自にカバーしたトピック**（他の記事には未掲載）:\n- （箇条書きで列挙）\n"
+    ) if has_muse else ""
+    col_head = "| 観点 | Ollama (qwen3.6:35b-mlx) |" + (" muse (muse-glimmer-1.5) |" if has_muse else "") + " Haiku (claude-haiku-4-5) |"
+    col_sep = "|------|--------------------------|" + ("--------------------------|" if has_muse else "") + "--------------------------|"
+    cell = " ⭐×N 説明 |"
+    rows = "\n".join(
+        f"| **{ax}** |" + cell + (cell if has_muse else "") + cell
+        for ax in ("情報の深さ", "カバレッジ", "国内経済動向", "読みやすさ", "情報源の明示", "マーケット分析")
+    )
+    json_note = (
+        "\n（末尾の採点JSONは Ollama記事 と Haiku記事 の2本だけを対象にしてください。muse記事は上の表と総評でのみ評価します）"
+    ) if has_muse else ""
+
+    prompt = f"""以下の{n_art}つの経済ニュース週次まとめ記事（{week_label}）を読んで、比較・評価を行ってください。
 
 ## Ollama記事（qwen3.6:35b-mlx生成）
 
@@ -106,7 +130,7 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
 
 ---
 
-## Haiku記事（claude-haiku-4-5生成）
+{muse_section}## Haiku記事（claude-haiku-4-5生成）
 
 {haiku_content}
 
@@ -121,25 +145,21 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
 
 **Haiku 記事が独自にカバーしたトピック**（Ollamaには未掲載）:
 - （箇条書きで列挙）
-
+{cov_muse}
 ---
 
 ### 各観点の評価
 
-| 観点 | Ollama (qwen3.6:35b-mlx) | Haiku (claude-haiku-4-5) |
-|------|--------------------------|--------------------------|
-| **情報の深さ** | ⭐×N 説明 | ⭐×N 説明 |
-| **カバレッジ** | ⭐×N 説明 | ⭐×N 説明 |
-| **国内経済動向** | ⭐×N 説明 | ⭐×N 説明 |
-| **読みやすさ** | ⭐×N 説明 | ⭐×N 説明 |
-| **情報源の明示** | ⭐×N 説明 | ⭐×N 説明 |
-| **マーケット分析** | ⭐×N 説明 | ⭐×N 説明 |
+{col_head}
+{col_sep}
+{rows}
 
 ---
 
 ### 総評
 
 （200〜300字程度。今週の特徴的なテーマ、各モデルの強み・弱みを端的に述べ、「両記事を合わせて読むことで〜」という締め方で締める）
+{json_note}
 {_eval_json_instruction(EVAL_AXES, "Ollama記事（qwen3.6:35b-mlx）", "Haiku記事（claude-haiku-4-5）")}"""
 
     # agent_orchestrator 経由で Sonnet を呼ぶ（Claude Code CLI / サブスク枠。API 課金なし）
@@ -169,13 +189,58 @@ def generate_sonnet_eval(ollama_content: str, haiku_content: str, week_label: st
 
 ## 🧠 Claude Sonnet による比較・評価（{today_str}）
 
-*両記事を読んだ Claude Sonnet が、情報カバレッジ・分析精度・読みやすさの観点から評価します。*
+*全記事を読んだ Claude Sonnet が、情報カバレッジ・分析精度・読みやすさの観点から評価します。*
 
 ---
 
 {eval_body}
 
 </div>"""
+
+
+def _head_and_panels(week_label: str, ollama_content: str, haiku_content: str, muse_content: str = "") -> str:
+    """比較ヘッダーと全モデルのパネルを同じ2列グリッドに並べた HTML を返す。
+
+    【2026-12-23 変更】muse-glimmer-1.5 の記事があれば3枚並べる（Ollama / muse / Haiku の順）。
+    """
+    models = [
+        ("ollama", "🖥️ Ollama", "qwen3.6:35b-mlx", "金曜 09:00 生成", ollama_content),
+    ]
+    if muse_content:
+        models.append(("muse", "🔮 muse", "muse-glimmer-1.5", "金曜 11:00 生成", muse_content))
+    models.append(("haiku", "⚡ Claude Haiku", "claude-haiku-4-5", "金曜 13:00 生成", haiku_content))
+
+    metas = "\n    ".join(
+        f'<span class="badge {css}">{badge}</span> '
+        f'<span style="font-family:monospace;font-size:0.82rem;color:#666">{name}（{sched}）</span>'
+        for css, badge, name, sched, _ in models
+    )
+    panels = "\n\n".join(
+        f'''<div class="compare-panel {css}-panel">
+<div class="panel-header-bar">
+  <span class="model-badge">{badge}</span>
+  <span class="model-name">{name}</span>
+</div>
+<div class="panel-body" markdown="1">
+
+{content}
+
+</div>
+</div>'''
+        for css, badge, name, _, content in models
+    )
+    return f'''<div class="compare-header">
+  <h1>🔬 モデル比較（{week_label}）</h1>
+  <div class="compare-meta">
+    {metas}
+  </div>
+</div>
+
+<div class="compare-wrapper">
+
+{panels}
+
+</div>'''
 
 
 def update_top_page(
@@ -185,6 +250,7 @@ def update_top_page(
     ollama_content: str,
     haiku_content: str,
     sonnet_eval_section: str = "",
+    muse_content: str = "",
 ) -> None:
     compare_items = extract_li_items(PROJECT_DIR / "articles/compare/index.md")
     weekly_items  = extract_li_items(PROJECT_DIR / "articles/weekly/index.md")
@@ -192,50 +258,14 @@ def update_top_page(
     monthly_items = extract_li_items(PROJECT_DIR / "articles/monthly/index.md")
 
     baseurl = "{{ site.baseurl }}"
+    head_and_panels = _head_and_panels(week_label, ollama_content, haiku_content, muse_content)
 
     index_md = f"""---
 layout: compare
 title: 経済週次ダイジェスト
 ---
 
-<div class="compare-header">
-  <h1>🔬 モデル比較（{week_label}）</h1>
-  <div class="compare-meta">
-    <span class="badge ollama">🖥️ Ollama</span>
-    <span style="font-family:monospace;font-size:0.82rem;color:#666">qwen3.6:35b-mlx（金曜 09:00 生成）</span>
-    <span style="margin: 0 0.5rem;">vs</span>
-    <span class="badge haiku">⚡ Claude</span>
-    <span style="font-family:monospace;font-size:0.82rem;color:#666">claude-haiku-4-5（金曜 13:00 生成）</span>
-  </div>
-</div>
-
-<div class="compare-wrapper">
-
-<div class="compare-panel ollama-panel">
-<div class="panel-header-bar">
-  <span class="model-badge">🖥️ Ollama</span>
-  <span class="model-name">qwen3.6:35b-mlx</span>
-</div>
-<div class="panel-body" markdown="1">
-
-{ollama_content}
-
-</div>
-</div>
-
-<div class="compare-panel haiku-panel">
-<div class="panel-header-bar">
-  <span class="model-badge">⚡ Claude Haiku</span>
-  <span class="model-name">claude-haiku-4-5</span>
-</div>
-<div class="panel-body" markdown="1">
-
-{haiku_content}
-
-</div>
-</div>
-
-</div>
+{head_and_panels}
 
 {sonnet_eval_section}
 
@@ -298,14 +328,20 @@ def generate(week_file: str, week_label: str, year: str) -> bool:
 
     ollama_content = strip_front_matter(ollama_path.read_text(encoding="utf-8"))
     haiku_content  = strip_front_matter(haiku_path.read_text(encoding="utf-8"))
+    # 【2026-12-23 追加】比較用サブモデル muse-glimmer-1.5（任意。無ければ従来どおり2枚）
+    muse_path = PROJECT_DIR / f"articles/weekly_muse/{year}-{week_file}.md"
+    muse_content = strip_front_matter(muse_path.read_text(encoding="utf-8")) if muse_path.exists() else ""
+    log(f"muse 記事: {'あり' if muse_content else 'なし（2枚で比較）'}")
 
     log("Claude Sonnet で評価文を生成中...")
     try:
-        sonnet_eval_section = generate_sonnet_eval(ollama_content, haiku_content, week_label)
+        sonnet_eval_section = generate_sonnet_eval(ollama_content, haiku_content, week_label, muse_content)
         log("Sonnet評価生成完了")
     except Exception as e:
         log(f"WARN: Sonnet評価生成に失敗しました: {e}")
         sonnet_eval_section = ""
+
+    head_and_panels = _head_and_panels(week_label, ollama_content, haiku_content, muse_content)
 
     if not compare_path.exists():
         compare_md = f"""---
@@ -313,44 +349,7 @@ layout: compare
 title: モデル比較（{week_label}）
 ---
 
-<div class="compare-header">
-  <h1>🔬 モデル比較（{week_label}）</h1>
-  <div class="compare-meta">
-    <span class="badge ollama">🖥️ Ollama</span>
-    <span style="font-family:monospace;font-size:0.82rem;color:#666">qwen3.6:35b-mlx（金曜 09:00 生成）</span>
-    <span style="margin: 0 0.5rem;">vs</span>
-    <span class="badge haiku">⚡ Claude</span>
-    <span style="font-family:monospace;font-size:0.82rem;color:#666">claude-haiku-4-5（金曜 13:00 生成）</span>
-  </div>
-</div>
-
-<div class="compare-wrapper">
-
-<div class="compare-panel ollama-panel">
-<div class="panel-header-bar">
-  <span class="model-badge">🖥️ Ollama</span>
-  <span class="model-name">qwen3.6:35b-mlx</span>
-</div>
-<div class="panel-body" markdown="1">
-
-{ollama_content}
-
-</div>
-</div>
-
-<div class="compare-panel haiku-panel">
-<div class="panel-header-bar">
-  <span class="model-badge">⚡ Claude Haiku</span>
-  <span class="model-name">claude-haiku-4-5</span>
-</div>
-<div class="panel-body" markdown="1">
-
-{haiku_content}
-
-</div>
-</div>
-
-</div>
+{head_and_panels}
 
 {sonnet_eval_section}
 """
@@ -369,7 +368,7 @@ title: モデル比較（{week_label}）
     if insert_li_at_top_of_ul(compare_index, li):
         log("articles/compare/index.md 更新完了")
 
-    update_top_page(week_label, week_file, year, ollama_content, haiku_content, sonnet_eval_section)
+    update_top_page(week_label, week_file, year, ollama_content, haiku_content, sonnet_eval_section, muse_content)
 
     files = [
         f"articles/compare/{year}-{week_file}.md",
@@ -394,7 +393,7 @@ title: モデル比較（{week_label}）
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Ollama vs Haiku 比較ページ生成（econ_digest）")
+    parser = argparse.ArgumentParser(description="Ollama vs Haiku（＋muse）比較ページ生成（econ_digest）")
     parser.add_argument("--week-file",  required=True, help="MMDD形式（例: 0704）")
     parser.add_argument("--week-label", required=True, help="例: 6/28〜7/4")
     parser.add_argument("--year",       required=True, help="例: 2026")
