@@ -36,6 +36,7 @@ launchd（macOS）で自動起動。手動実行は下記参照。
 
 ### 週次まとめ（Ollama / qwen3.6:35b-mlx）
 
+- [12/18〜12/25](./articles/weekly/2026-1225.md)
 - [12/11〜12/18](./articles/weekly/2026-1218.md)
 - [12/4〜12/11](./articles/weekly/2026-1211.md)
 - [11/27〜12/4](./articles/weekly/2026-1204.md)
@@ -95,6 +96,7 @@ launchd（macOS）で自動起動。手動実行は下記参照。
 
 ### 月次まとめ（Ollama）
 
+- [2026年12月](./articles/monthly/2026-12.md)
 - [2026年12月](./articles/monthly/2026-12.md)
 - [2026年12月](./articles/monthly/2026-12.md)
 - [2026年12月](./articles/monthly/2026-12.md)
