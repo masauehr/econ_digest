@@ -721,7 +721,7 @@ def run_agent(args) -> bool:
                     log("write_article 完了 → 後処理フェーズへ")
 
             log(f"ツール結果: {str(result)[:300]}")
-            messages.append({"role": "tool", "content": str(result)})
+            messages.append({"role": "tool", "tool_name": name, "content": str(result)})
 
             if name == "search_web":
                 time.sleep(2)
