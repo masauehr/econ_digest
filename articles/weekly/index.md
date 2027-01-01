@@ -9,6 +9,7 @@ title: 週次まとめ一覧（Ollama）
 
 <ul class="article-list">
   <li><a href="{{ site.baseurl }}/articles/weekly/2027-0101">12/25〜1/1</a><span class="date">2027-01-01</span></li>
+  <li><a href="{{ site.baseurl }}/articles/weekly/2027-0101">12/25〜1/1</a><span class="date">2027-01-01</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1225">12/18〜12/25</a><span class="date">2026-12-25</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1218">12/11〜12/18</a><span class="date">2026-12-18</span></li>
   <li><a href="{{ site.baseurl }}/articles/weekly/2026-1211">12/4〜12/11</a><span class="date">2026-12-11</span></li>
